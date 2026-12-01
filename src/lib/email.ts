@@ -7,8 +7,7 @@ const USER = process.env.SMTP_USER;
 const PASS = process.env.SMTP_PASS;
 const SUPPORT_EMAIL =
   process.env.SUPPORT_EMAIL ||
-  process.env.ADMIN_EMAIL ||
-  process.env.SEED_ADMIN_EMAIL ||
+  USER ||
   'krissmaagiicrystals@gmail.com';
 const FROM =
   process.env.SMTP_FROM ||

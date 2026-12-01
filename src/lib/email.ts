@@ -5,7 +5,14 @@ const HOST = process.env.SMTP_HOST;
 const PORT = Number(process.env.SMTP_PORT ?? 587);
 const USER = process.env.SMTP_USER;
 const PASS = process.env.SMTP_PASS;
-const FROM = process.env.SMTP_FROM || 'KrissMaagiic Crystals <noreply@krissmaagiic.com>';
+const SUPPORT_EMAIL =
+  process.env.SUPPORT_EMAIL ||
+  process.env.ADMIN_EMAIL ||
+  process.env.SEED_ADMIN_EMAIL ||
+  'krissmaagiicrystals@gmail.com';
+const FROM =
+  process.env.SMTP_FROM ||
+  `KrissMaagiic Crystals <${USER || SUPPORT_EMAIL}>`;
 
 let transporter: nodemailer.Transporter | null = null;
 
@@ -37,8 +44,8 @@ export async function sendEmail(msg: EmailMessage): Promise<{ sent: boolean; rea
   try {
     const mailOptions: any = { from: FROM, ...msg };
     
-    // Automatically BCC krissmaagiicrystals@gmail.com on customer emails for archiving
-    const archiveEmail = 'krissmaagiicrystals@gmail.com';
+    // Automatically BCC archive email on customer emails
+    const archiveEmail = SUPPORT_EMAIL;
     if (msg.to && msg.to.toLowerCase() !== archiveEmail.toLowerCase()) {
       mailOptions.bcc = mailOptions.bcc ? [mailOptions.bcc, archiveEmail].flat() : archiveEmail;
     }
@@ -60,7 +67,7 @@ function shell(title: string, body: string): string {
       </div>
       <div style="padding:28px 28px 8px"><h2 style="margin:0 0 16px;font-size:20px">${title}</h2>${body}</div>
       <div style="padding:16px 28px 28px;color:#888;font-size:12px;text-align:center">
-        Hyderabad, Telangana · <a href="mailto:info@krissmaagiiccrystals.com" style="color:#C8956C">info@krissmaagiiccrystals.com</a>
+        Hyderabad, Telangana · <a href="mailto:${SUPPORT_EMAIL}" style="color:#C8956C">${SUPPORT_EMAIL}</a>
       </div>
     </div></body></html>`;
 }
@@ -373,7 +380,7 @@ export function contactFormSubmissionEmail(
   message: string
 ): EmailMessage {
   return {
-    to: 'info@krissmaagiiccrystals.com',
+    to: SUPPORT_EMAIL,
     subject: `✉️ New Contact Message from ${name}`,
     html: shell(
       `New Message Received`,

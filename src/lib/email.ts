@@ -14,6 +14,13 @@ const FROM =
   process.env.SMTP_FROM ||
   `KrissMaagiic Crystals <${USER || SUPPORT_EMAIL}>`;
 
+const rawSiteUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXTAUTH_URL || '';
+const SITE_URL = (
+  process.env.VERCEL === '1' && rawSiteUrl.includes('localhost')
+    ? 'https://www.krissmaagiiccrystals.com'
+    : rawSiteUrl || 'https://www.krissmaagiiccrystals.com'
+).replace(/\/$/, '');
+
 let transporter: nodemailer.Transporter | null = null;
 
 function getTransporter(): nodemailer.Transporter | null {
@@ -80,7 +87,7 @@ export function welcomeEmail(name: string): EmailMessage {
     html: shell(
       `Welcome, ${name}!`,
       `<p>Your account is ready. You can now shop our crystal collections and book healing sessions with Kriss.</p>
-       <p><a href="${process.env.NEXTAUTH_URL || ''}/shop" style="display:inline-block;background:#C8956C;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none">Explore the shop</a></p>`,
+       <p><a href="${SITE_URL}/shop" style="display:inline-block;background:#C8956C;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none">Explore the shop</a></p>`,
     ),
   };
 }
@@ -211,7 +218,7 @@ export function shippingPaymentConfirmedEmail(
       `Shipping payment confirmed, ${name}!`,
       `<p>We have received your shipping payment${amt ? ` of <strong style="color:#C8956C">${amt}</strong>` : ''} for order <strong>${orderNumber}</strong>.</p>
        <p>Your crystals will be dispatched shortly. We'll notify you once shipped. 💫</p>
-       <p><a href="${process.env.NEXTAUTH_URL || ''}/dashboard/orders" style="display:inline-block;background:#C8956C;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none">View my orders</a></p>`,
+       <p><a href="${SITE_URL}/dashboard/orders" style="display:inline-block;background:#C8956C;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none">View my orders</a></p>`,
     ),
   };
 }
@@ -332,7 +339,7 @@ export function adminOrderReceivedEmail(
            </tr>
          </tbody>
        </table>
-       <p style="margin-top:20px"><a href="${process.env.NEXTAUTH_URL || ''}/admin/orders" style="display:inline-block;background:#C8956C;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none">Go to Admin Panel</a></p>`,
+       <p style="margin-top:20px"><a href="${SITE_URL}/admin/orders" style="display:inline-block;background:#C8956C;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none">Go to Admin Panel</a></p>`,
     ),
   };
 }
@@ -369,7 +376,7 @@ export function adminBookingReceivedEmail(
          <li>Email: <strong>${customerEmail}</strong></li>
          <li>Phone: <strong>${customerPhone}</strong></li>
        </ul>
-       <p style="margin-top:20px"><a href="${process.env.NEXTAUTH_URL || ''}/admin/bookings" style="display:inline-block;background:#C8956C;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none">Go to Admin Panel</a></p>`,
+       <p style="margin-top:20px"><a href="${SITE_URL}/admin/bookings" style="display:inline-block;background:#C8956C;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none">Go to Admin Panel</a></p>`,
     ),
   };
 }

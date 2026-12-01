@@ -44,9 +44,10 @@ export async function sendEmail(msg: EmailMessage): Promise<{ sent: boolean; rea
   try {
     const mailOptions: any = { from: FROM, ...msg };
     
-    // Automatically BCC archive email on customer emails
+    // Automatically BCC archive email on customer emails unless it is the same as the SMTP sender
     const archiveEmail = SUPPORT_EMAIL;
-    if (msg.to && msg.to.toLowerCase() !== archiveEmail.toLowerCase()) {
+    const isSameAsSender = USER && USER.toLowerCase() === archiveEmail.toLowerCase();
+    if (!isSameAsSender && msg.to && msg.to.toLowerCase() !== archiveEmail.toLowerCase()) {
       mailOptions.bcc = mailOptions.bcc ? [mailOptions.bcc, archiveEmail].flat() : archiveEmail;
     }
 

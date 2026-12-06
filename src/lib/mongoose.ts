@@ -46,7 +46,7 @@ export async function connectMongoose(): Promise<typeof mongoose> {
   if (cached.conn) return cached.conn;
   if (!cached.promise) {
     cached.promise = mongoose
-      .connect(uri!, { bufferCommands: false, dbName: 'krissmaagiic' })
+      .connect(uri!, { bufferCommands: false, dbName: 'krissmaagiic', maxPoolSize: 5, maxIdleTimeMS: 60_000 })
       .then(async (m) => {
         await syncMissingTiers();
         return m;

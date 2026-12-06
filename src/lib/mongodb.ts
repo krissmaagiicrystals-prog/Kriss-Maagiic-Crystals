@@ -16,24 +16,25 @@ declare global {
 // (e.g. transient SRV/DNS ECONNREFUSED), clear it so the next call retries
 // instead of re-throwing the same poisoned promise forever.
 function connect(): Promise<MongoClient> {
-  const p = new MongoClient(uri!).connect();
+  // Small pool: on Vercel every warm lambda keeps its own pool, and Atlas
+  // caps total connections (500 on M0/Flex). Default pool size is 100.
+  const p = new MongoClient(uri!, { maxPoolSize: 5, maxIdleTimeMS: 60_000 }).connect();
   p.catch(() => {
     if (global._mongoClientPromise === p) global._mongoClientPromise = undefined;
   });
   return p;
 }
 
-let clientPromise: Promise<MongoClient>;
-
-if (process.env.NODE_ENV === 'development') {
-  clientPromise = global._mongoClientPromise ??= connect();
-} else {
-  clientPromise = connect();
+// Cache on globalThis in ALL environments (not just dev) so every route in a
+// warm lambda shares one client instead of each opening its own pool.
+function getClientPromise(): Promise<MongoClient> {
+  return (global._mongoClientPromise ??= connect());
 }
 
 export async function getDb(): Promise<Db> {
-  const client = await clientPromise;
+  const client = await getClientPromise();
   return client.db(dbName);
 }
 
+const clientPromise = getClientPromise();
 export default clientPromise;
